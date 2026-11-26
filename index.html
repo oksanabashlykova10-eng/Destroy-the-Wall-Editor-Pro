@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Destroy the Wall Editor v31 By English Bootcamp</title>
+    <title>Destroy the Wall Editor v32 By English Bootcamp</title>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Creepster&family=Fredoka+One&family=Jolly+Lodger&family=Luckiest+Guy&family=Orbitron:wght@700&family=Permanent+Marker&family=Righteous&family=Russo+One&family=Montserrat:wght@400;600;800&family=Nunito:wght@400;700;800&family=Rubik:wght@400;600;800&family=Comfortaa:wght@400;700&family=Exo+2:wght@400;600;800&family=Alegreya:wght@400;700;800&family=Playfair+Display:wght@600;800&family=Metamorphous&family=Macondo&family=Fredoka:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Creepster&family=Fredoka+One&family=Jolly+Lodger&family=Luckiest+Guy&family=Orbitron:wght@700&family=Permanent+Marker&family=Righteous&family=Russo+One&family=Montserrat:wght@400;600;800&family=Nunito:wght@400;700;800&family=Rubik:wght@400;600;800&family=Comfortaa:wght@400;700&family=Exo+2:wght@400;600;800&family=Alegreya:wght@400;700;800&family=Playfair+Display:wght@600;800&family=Metamorphous&family=Macondo&family=Fredoka:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet"></noscript>
     
@@ -722,6 +722,8 @@
 #v30-guide .v31-guide-end{text-align:center}#v30-guide .v31-guide-end button{border-color:#e4b94e;min-width:190px}
 @media(max-width:680px){#v30-guide .v31-guide-grid{grid-template-columns:1fr}#v30-guide .v30-doc-scroll{padding:12px}#v30-guide .v30-doc-head{padding:12px}}
 
+
+.v32-export-card{padding:12px;margin:12px 0;border:1px solid #414354;border-radius:10px;background:#151722}.v32-export-card .export-section-title{margin:0 0 8px}.v32-export-card p{font-size:12px;color:#c9cbd8;line-height:1.5;margin:0 0 12px}.v32-copy{background:#2fc15f;color:white}.v32-export-card button+button{margin-top:9px}#tab-code button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;filter:none}
 </style>
 </head>
 <body>
@@ -1239,21 +1241,21 @@
 
             <div class="group-title" data-i18n="exportGame">ЭКСПОРТ ГОТОВОЙ ИГРЫ</div>
             <div class="v27-check-panel"><div class="group-title" data-i18n="v27_checkTitle">ПРОВЕРКА ПРОЕКТА</div><button type="button" class="code-action-btn v27-check-btn" onclick="v27checkProject(true)" data-i18n="v27_check">Проверить готовность</button><div id="v27-report" role="status" aria-live="polite"></div></div>
-            <button class="code-action-btn" style="background:#00bfd2;color:#061316;" onclick="generateStandaloneCode()">🚀 СГЕНЕРИРОВАТЬ КОД ИГРЫ</button>
-            <div id="code-status" style="min-height:22px;color:#76ff9b;font-size:12px;margin:6px 0;"></div>
-
-            <div class="export-section-title" data-i18n="iframeExport">1. Защищённый iframe-код для Genially</div>
-            <div class="code-output-row">
-                <textarea id="generated-iframe-code" class="code-mini-output" readonly placeholder="После генерации здесь появится iframe-код..."></textarea>
-                <button class="copy-mini-btn" onclick="copyCodeOutput('generated-iframe-code','iframe-код скопирован')">КОПИРОВАТЬ</button>
-            </div>
-
-            <div class="export-section-title" data-i18n="htmlExport">2. Чистый HTML-код</div>
-            <div class="code-output-row">
-                <textarea id="generated-html-code" class="code-mini-output" readonly placeholder="После генерации здесь появится HTML-код..."></textarea>
-                <button class="copy-mini-btn" onclick="copyCodeOutput('generated-html-code','HTML-код скопирован')">КОПИРОВАТЬ</button>
-            </div>
-            <button class="code-action-btn" style="background:#ffb02e;color:#171006;" onclick="downloadGeneratedGame()">⬇ СКАЧАТЬ HTML-ФАЙЛ</button>
+            <button id="v32-generate" type="button" class="code-action-btn" style="background:#00bfd2;color:#061316;" onclick="generateStandaloneCode()" data-i18n="v32_generate">СГЕНЕРИРОВАТЬ КОД ИГРЫ</button>
+            <div id="code-status" role="status" aria-live="polite" style="min-height:22px;color:#76ff9b;font-size:12px;margin:6px 0;"></div>
+            <textarea id="generated-iframe-code" hidden readonly tabindex="-1" aria-hidden="true" style="display:none!important"></textarea>
+            <textarea id="generated-html-code" hidden readonly tabindex="-1" aria-hidden="true" style="display:none!important"></textarea>
+            <section class="v32-export-card">
+                <div class="export-section-title" data-i18n="v32_iframe">1. КОД ДЛЯ GENIALLY</div>
+                <p data-i18n="v32_iframeHelp">Скопируйте код и вставьте его в Genially как внешнее содержимое.</p>
+                <button type="button" class="code-action-btn v32-copy" data-v32-output disabled onclick="copyCodeOutput('generated-iframe-code')" data-i18n="v32_copyIframe">СКОПИРОВАТЬ КОД IFRAME</button>
+            </section>
+            <section class="v32-export-card">
+                <div class="export-section-title" data-i18n="v32_html">2. HTML-ИГРА</div>
+                <p data-i18n="v32_htmlHelp">Скопируйте HTML-код или скачайте готовую игру.</p>
+                <button type="button" class="code-action-btn v32-copy" data-v32-output disabled onclick="copyCodeOutput('generated-html-code')" data-i18n="v32_copyHtml">СКОПИРОВАТЬ HTML</button>
+                <button type="button" class="code-action-btn" data-v32-output disabled style="background:#ffb02e;color:#171006;" onclick="downloadGeneratedGame()" data-i18n="v32_download">СКАЧАТЬ HTML</button>
+            </section>
         </div>
        
 
@@ -1613,7 +1615,7 @@
         // В режиме player страница загружается как самостоятельная игра внутри Genially.
         // Настройки передаются в hash URL, поэтому сервер/хостинг их не обрабатывает.
         const DESTROY_WALL_PLAYER_MODE = new URLSearchParams(window.location.search).get('player') === '1';
-        const DESTROY_WALL_PLAYER_BASE_B64 = 'aHR0cHM6Ly9va3NhbmFiYXNobHlrb3ZhMTAtZW5nLmdpdGh1Yi5pby9EZXN0cm95LXRoZS1XYWxsLUVkaXRvci8=';
+        const DESTROY_WALL_PLAYER_BASE_B64 = 'aHR0cHM6Ly9va3NhbmFiYXNobHlrb3ZhMTAtZW5nLmdpdGh1Yi5pby9EZXN0cm95LXRoZS1XYWxsLUVkaXRvci1Qcm8v';
 
         function bytesToBase64Url(bytes) {
             let binary = '';
@@ -2214,7 +2216,7 @@
             main.style.removeProperty('bottom');
 
             const badge = document.getElementById('preview-scale-badge');
-            if (badge) badge.textContent = 'v31 · Genially 16:9 · 1600×900 · ' + Math.round(scale * 100) + '%';
+            if (badge) badge.textContent = 'v32 · Genially 16:9 · 1600×900 · ' + Math.round(scale * 100) + '%';
             return scale;
         }
 
@@ -2491,7 +2493,7 @@
             state.activeScreen = 'scr-start';
             state.activeEditorTab = 'tab-screens';
             const payload = await encodePlayerState(state);
-            const iframeCode = buildLightPlayerIframeCode(payload, [V27_ASSETS.bg,V27_ASSETS.egyptbg].includes(getExportBackgroundUrl()) ? '' : getExportBackgroundUrl());
+            const iframeCode = buildLightPlayerIframeCode(payload, getExportBackgroundUrl().startsWith('data:') ? '' : getExportBackgroundUrl());
             const html = buildStandaloneGameHtml();
             const htmlOutput = document.getElementById('generated-html-code');
             const iframeOutput = document.getElementById('generated-iframe-code');
@@ -2528,6 +2530,7 @@
             const field = document.getElementById('generated-html-code');
             if (!field?.value) await generateStandaloneCode();
             const code = document.getElementById('generated-html-code')?.value || '';
+            if(!code)return;
             const blob = new Blob([code], { type:'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -4877,6 +4880,22 @@
         const v27oldClear=v25clearOutputs;v25clearOutputs=function(){v27oldClear();v27reportSeq++;v27reportRows=[];document.getElementById('v27-report')?.replaceChildren();};
 
 
+
+// v32: clean export
+for(const [lang,dict] of Object.entries({"ru": {"v32_generate": "СГЕНЕРИРОВАТЬ КОД ИГРЫ", "v32_iframe": "1. КОД ДЛЯ GENIALLY", "v32_iframeHelp": "Скопируйте код и вставьте его в Genially как внешнее содержимое.", "v32_copyIframe": "СКОПИРОВАТЬ КОД IFRAME", "v32_html": "2. HTML-ИГРА", "v32_htmlHelp": "Скопируйте HTML-код или скачайте готовую игру.", "v32_copyHtml": "СКОПИРОВАТЬ HTML", "v32_download": "СКАЧАТЬ HTML", "v32_busy": "Генерация кода…", "v32_ready": "Код готов к копированию.", "v32_stale": "Настройки изменены. Сгенерируйте код заново.", "v32_copied": "Код скопирован!", "v32_copyFail": "Копирование заблокировано браузером. Откройте редактор в отдельной вкладке и повторите.", "v32_failed": "Не удалось сформировать код.", "v32_large": "Большой объём данных iframe:"}, "en": {"v32_generate": "GENERATE GAME CODE", "v32_iframe": "1. CODE FOR GENIALLY", "v32_iframeHelp": "Copy and paste the code as external content in Genially.", "v32_copyIframe": "COPY IFRAME CODE", "v32_html": "2. HTML GAME", "v32_htmlHelp": "Copy the HTML code or download the game.", "v32_copyHtml": "COPY HTML", "v32_download": "DOWNLOAD HTML", "v32_busy": "Generating code…", "v32_ready": "Code ready to copy.", "v32_stale": "Settings changed. Generate code again.", "v32_copied": "Code copied!", "v32_copyFail": "Clipboard blocked. Open the editor in a separate tab and try again.", "v32_failed": "Code generation failed.", "v32_large": "Large iframe payload:"}, "de": {"v32_generate": "SPIELCODE ERSTELLEN", "v32_iframe": "1. CODE FÜR GENIALLY", "v32_iframeHelp": "Code als externen Inhalt in Genially einfügen.", "v32_copyIframe": "IFRAME-CODE KOPIEREN", "v32_html": "2. HTML-SPIEL", "v32_htmlHelp": "HTML kopieren oder Spiel herunterladen.", "v32_copyHtml": "HTML KOPIEREN", "v32_download": "HTML HERUNTERLADEN", "v32_busy": "Code wird erstellt…", "v32_ready": "Code zum Kopieren bereit.", "v32_stale": "Einstellungen geändert. Code erneut erstellen.", "v32_copied": "Code kopiert!", "v32_copyFail": "Zwischenablage blockiert. Editor in einem eigenen Tab öffnen und erneut versuchen.", "v32_failed": "Code konnte nicht erstellt werden.", "v32_large": "Große iframe-Datenmenge:"}, "es": {"v32_generate": "GENERAR CÓDIGO", "v32_iframe": "1. CÓDIGO PARA GENIALLY", "v32_iframeHelp": "Pega el código como contenido externo en Genially.", "v32_copyIframe": "COPIAR IFRAME", "v32_html": "2. JUEGO HTML", "v32_htmlHelp": "Copia el HTML o descarga el juego.", "v32_copyHtml": "COPIAR HTML", "v32_download": "DESCARGAR HTML", "v32_busy": "Generando código…", "v32_ready": "Código listo para copiar.", "v32_stale": "Configuración modificada. Genera el código de nuevo.", "v32_copied": "¡Código copiado!", "v32_copyFail": "Portapapeles bloqueado. Abre el editor en otra pestaña e inténtalo de nuevo.", "v32_failed": "No se pudo generar el código.", "v32_large": "Datos iframe voluminosos:"}, "kk": {"v32_generate": "ОЙЫН КОДЫН ЖАСАУ", "v32_iframe": "1. GENIALLY КОДЫ", "v32_iframeHelp": "Кодты Genially жүйесіне сыртқы мазмұн ретінде енгізіңіз.", "v32_copyIframe": "IFRAME КОДЫН КӨШІРУ", "v32_html": "2. HTML ОЙЫНЫ", "v32_htmlHelp": "HTML кодын көшіріңіз немесе ойынды жүктеп алыңыз.", "v32_copyHtml": "HTML КӨШІРУ", "v32_download": "HTML ЖҮКТЕУ", "v32_busy": "Код жасалуда…", "v32_ready": "Код көшіруге дайын.", "v32_stale": "Баптаулар өзгерді. Кодты қайта жасаңыз.", "v32_copied": "Код көшірілді!", "v32_copyFail": "Алмасу буфері бұғатталған. Редакторды жеке қойындыда ашып, қайталаңыз.", "v32_failed": "Код жасау мүмкін болмады.", "v32_large": "Iframe деректері үлкен:"}, "zh": {"v32_generate": "生成游戏代码", "v32_iframe": "1. GENIALLY 代码", "v32_iframeHelp": "复制代码并作为外部内容插入 Genially。", "v32_copyIframe": "复制 IFRAME 代码", "v32_html": "2. HTML 游戏", "v32_htmlHelp": "复制 HTML 或下载游戏。", "v32_copyHtml": "复制 HTML", "v32_download": "下载 HTML", "v32_busy": "正在生成代码…", "v32_ready": "代码已准备好。", "v32_stale": "设置已更改，请重新生成代码。", "v32_copied": "代码已复制！", "v32_copyFail": "剪贴板被阻止。请在独立标签页打开编辑器后重试。", "v32_failed": "代码生成失败。", "v32_large": "iframe 数据较大："}, "ko": {"v32_generate": "게임 코드 생성", "v32_iframe": "1. GENIALLY 코드", "v32_iframeHelp": "코드를 복사하여 Genially 외부 콘텐츠로 삽입하세요.", "v32_copyIframe": "IFRAME 코드 복사", "v32_html": "2. HTML 게임", "v32_htmlHelp": "HTML을 복사하거나 게임을 다운로드하세요.", "v32_copyHtml": "HTML 복사", "v32_download": "HTML 다운로드", "v32_busy": "코드 생성 중…", "v32_ready": "코드 복사 준비 완료.", "v32_stale": "설정이 변경되었습니다. 코드를 다시 생성하세요.", "v32_copied": "코드 복사 완료!", "v32_copyFail": "클립보드가 차단되었습니다. 새 탭에서 편집기를 열고 다시 시도하세요.", "v32_failed": "코드 생성 실패.", "v32_large": "iframe 데이터 용량이 큽니다:"}}))Object.assign(INTERFACE_TRANSLATIONS[lang],dict);
+
+let v32busy=false,v32key='',v32statusKey='',v32statusExtra='';
+function v32status(key,extra=''){v32statusKey=key;v32statusExtra=extra;const e=document.getElementById('code-status');if(e)e.textContent=key?tr(key)+extra:'';}
+function v32update(){const ready=!!v32key&&!v32busy&&!!document.getElementById('generated-iframe-code')?.value&&!!document.getElementById('generated-html-code')?.value;document.querySelectorAll('[data-v32-output]').forEach(b=>b.disabled=!ready);const g=document.getElementById('v32-generate');if(g)g.disabled=v32busy;}
+function v32invalidate(){v32key='';for(const id of ['generated-iframe-code','generated-html-code']){const e=document.getElementById(id);if(e)e.value='';}v32status('v32_stale');v32update();}
+function v32fresh(){if(!v32key||v32busy||!v25canEdit())return false;if(v32key!==v25finger(serializeProjectState())||!document.getElementById('generated-iframe-code')?.value||!document.getElementById('generated-html-code')?.value){v32invalidate();return false;}return true;}
+const v32oldGenerate=generateStandaloneCode;
+generateStandaloneCode=async function(){if(v32busy||!v25canEdit())return;v32busy=true;v32key='';v32status('v32_busy');v32update();try{const before=v25finger(serializeProjectState());const result=await v32oldGenerate();if(!result){v32statusKey='';return;}if(before!==v25finger(serializeProjectState())){v32invalidate();return;}v32key=before;const n=document.getElementById('generated-iframe-code').value.length;v32status(n>800000?'v32_large':'v32_ready',' ('+Math.ceil(n/1024)+' KB)');return result;}catch(e){console.error('Export:',e);v32invalidate();v32status('v32_failed');}finally{v32busy=false;v32update();}};
+copyCodeOutput=async function(id){if(!v32fresh())return;const value=document.getElementById(id)?.value;if(!value)return;const ok=await copyTextToClipboard(value);v32status(ok?'v32_copied':'v32_copyFail');};
+const v32oldDownload=downloadGeneratedGame;downloadGeneratedGame=async function(){if(!v32fresh())return;return v32oldDownload();};
+const v32oldCapture=v25capture;v25capture=function(){v32oldCapture();if(v32key&&v25canEdit())v32fresh();};
+const v32oldClear=v25clearOutputs;v25clearOutputs=function(){const had=!!v32key;v32oldClear();v32key='';if(had)v32status('v32_stale');else v32statusKey='';v32update();};
+const v32oldLang=applyInterfaceLanguage;applyInterfaceLanguage=function(lang){v32oldLang(lang);if(v32statusKey)v32status(v32statusKey,v32statusExtra);v32update();};
     </script>
     <script>
         // Базовая защита от случайного просмотра кода. Она затрудняет обычный правый клик
