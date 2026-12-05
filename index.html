@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Destroy the Wall Editor v33 By English Bootcamp</title>
+    <title>Destroy the Wall Editor v34 By English Bootcamp</title>
     <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Creepster&family=Fredoka+One&family=Jolly+Lodger&family=Luckiest+Guy&family=Orbitron:wght@700&family=Permanent+Marker&family=Righteous&family=Russo+One&family=Montserrat:wght@400;600;800&family=Nunito:wght@400;700;800&family=Rubik:wght@400;600;800&family=Comfortaa:wght@400;700&family=Exo+2:wght@400;600;800&family=Alegreya:wght@400;700;800&family=Playfair+Display:wght@600;800&family=Metamorphous&family=Macondo&family=Fredoka:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Creepster&family=Fredoka+One&family=Jolly+Lodger&family=Luckiest+Guy&family=Orbitron:wght@700&family=Permanent+Marker&family=Righteous&family=Russo+One&family=Montserrat:wght@400;600;800&family=Nunito:wght@400;700;800&family=Rubik:wght@400;600;800&family=Comfortaa:wght@400;700&family=Exo+2:wght@400;600;800&family=Alegreya:wght@400;700;800&family=Playfair+Display:wght@600;800&family=Metamorphous&family=Macondo&family=Fredoka:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet"></noscript>
     
@@ -306,6 +306,17 @@
         #slingshot { width: 110px; height: 165px; background: var(--img-slingshot) center/contain no-repeat; bottom: 11%; left: 24.4%; }
         #sling-anchor { width: 30px; height: 30px; background: var(--sling-anchor-color); border-radius: 50%; border: 2px solid #fff; bottom: 22.2%; left: 26.5%; z-index: 8; cursor: grab; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px var(--sling-anchor-color); }
         #sling-anchor:active { cursor: grabbing; }
+        /* v34: a native touch gesture must belong to the slingshot, not the browser. */
+        #scr-game:not(.editor-mode) #sling-anchor {
+            touch-action:none; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+        }
+        @media (any-pointer:coarse), (pointer:coarse) {
+            #scr-game:not(.editor-mode) #sling-anchor::before {
+                content:''; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+                width:max(100%,var(--sling-touch-width,100%)); height:max(100%,var(--sling-touch-height,100%));
+                border-radius:50%; background:transparent; pointer-events:auto; touch-action:none;
+            }
+        }
         #baby { width: 150px; height: 165px; background: var(--img-baby-sad) center/contain no-repeat; bottom: 17%; right: 12.5%; }
 
         #wall-container { width: 515px; height: 515px; display: grid; gap: 4px; bottom: 8%; left: 42.5%; right: auto; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px dashed #3a3b50; }
@@ -2212,11 +2223,12 @@
             main.style.setProperty('min-height', EDITOR_PREVIEW_HEIGHT + 'px', 'important');
             main.style.setProperty('transform-origin', '0 0', 'important');
             main.style.setProperty('transform', 'scale(' + scale + ')', 'important');
+            updateSlingTouchTarget();
             main.style.removeProperty('right');
             main.style.removeProperty('bottom');
 
             const badge = document.getElementById('preview-scale-badge');
-            if (badge) badge.textContent = 'v33 · Genially 16:9 · 1600×900 · ' + Math.round(scale * 100) + '%';
+            if (badge) badge.textContent = 'v34 · Genially 16:9 · 1600×900 · ' + Math.round(scale * 100) + '%';
             return scale;
         }
 
@@ -2382,6 +2394,7 @@
                 cloneBody.dataset.exportBackgroundUrl = backgroundUrl;
             }
             if (cloneMain) {
+                for(const prop of ['position','left','top','right','bottom','width','height','min-width','min-height','transform-origin','transform']) cloneMain.style.removeProperty(prop);
                 cloneMain.style.width = `${designSize.width}px`;
                 cloneMain.style.height = `${designSize.height}px`;
                 cloneMain.style.transform = '';
@@ -2755,6 +2768,7 @@
         });
 
         function switchScreen(id,reviewMode='preview') {
+            if(id !== 'scr-game') cancelAim();
             document.querySelectorAll('.screen-container').forEach(s => { s.classList.remove('active'); s.style.removeProperty('display'); });
             document.querySelectorAll('.screen-tab').forEach(t => t.classList.remove('active'));
             document.getElementById(id).classList.add('active');
@@ -3731,6 +3745,19 @@
             
             l.setAttribute('x1', lx); l.setAttribute('y1', ly); l.setAttribute('x2', ax); l.setAttribute('y2', ay);
             r.setAttribute('x1', rx); r.setAttribute('y1', ry); r.setAttribute('x2', ax); r.setAttribute('y2', ay);
+            updateSlingTouchTarget();
+        }
+
+        // Keep the invisible touch target at least 44 CSS pixels across even on a scaled 16:9 canvas.
+        function updateSlingTouchTarget() {
+            const game = document.getElementById('scr-game');
+            if (!game || !game.offsetWidth || !game.offsetHeight) return;
+            const r = game.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            const w = Math.ceil(44 * game.offsetWidth / r.width) + 'px';
+            const h = Math.ceil(44 * game.offsetHeight / r.height) + 'px';
+            if (game.style.getPropertyValue('--sling-touch-width') !== w) game.style.setProperty('--sling-touch-width', w);
+            if (game.style.getPropertyValue('--sling-touch-height') !== h) game.style.setProperty('--sling-touch-height', h);
         }
 
         function captureSlingRestPosition() {
@@ -3752,7 +3779,7 @@
         }
 
         function resetSlingState() {
-            isAiming = false;
+            clearAimInput();
             dragItem = null;
             const projectile = document.getElementById('projectile');
             if (projectile) projectile.style.display = 'none';
@@ -3761,58 +3788,130 @@
             restoreSlingToRest();
         }
 
+        // v34: unified aiming for mouse, finger and stylus. Keep the original physics.
+        let isAiming = false; let ox, oy;
+        let aimInput = null;
+        const anchor = document.getElementById('sling-anchor'); const proj = document.getElementById('projectile'); const svg = document.getElementById('trajectory-svg');
+        const aimGame = document.getElementById('scr-game');
+
+        function clearAimInput() {
+            const input = aimInput;
+            isAiming = false;
+            aimInput = null;
+            if (input?.kind === 'pointer') {
+                try { if (anchor.hasPointerCapture(input.id)) anchor.releasePointerCapture(input.id); } catch (_) {}
+            }
+        }
+
         function cancelAim() {
             if (!isAiming) return;
-            isAiming = false;
+            clearAimInput();
             restoreSlingToRest();
             svg.querySelectorAll('.trajectory-dot').forEach(d => d.remove());
         }
 
-        // Защита от зависания резинки, если мышь ушла за пределы
-        window.addEventListener('mouseleave', cancelAim);
-        window.addEventListener('blur', cancelAim);
+        function aimPoint(clientX, clientY) {
+            const rect = aimGame.getBoundingClientRect();
+            if (!rect.width || !rect.height) return null;
+            return {x:(clientX-rect.left)*aimGame.offsetWidth/rect.width,
+                    y:(clientY-rect.top)*aimGame.offsetHeight/rect.height};
+        }
 
-        let isAiming = false; let ox, oy;
-        const anchor = document.getElementById('sling-anchor'); const proj = document.getElementById('projectile'); const svg = document.getElementById('trajectory-svg');
-        anchor.addEventListener('mousedown', e => {
-            if(!isTesting || isQuestionOpen || isEnding) return;
+        function beginAim(clientX, clientY, kind, id, touchLike) {
+            if (!isTesting || isQuestionOpen || isEnding || isAiming || !aimGame.classList.contains('active')) return false;
+            const p = aimPoint(clientX, clientY);
+            if (!p) return false;
             unlockAudio();
             if (!slingRestPosition) captureSlingRestPosition();
+            if (!slingRestPosition) return false;
+            ox = slingRestPosition.x; oy = slingRestPosition.y;
+            // Preserve the finger-to-circle offset so the enlarged hit area never causes a jump.
+            aimInput = {kind,id,startX:clientX,startY:clientY,offsetX:ox-p.x,offsetY:oy-p.y,
+                        threshold:touchLike?3:0,moved:false};
             isAiming = true;
-            ox = slingRestPosition.x;
-            oy = slingRestPosition.y;
-            e.stopPropagation();
-        });
-        
-        window.addEventListener('mousemove', e => {
-            if(!isAiming) return;
-            const gameScreen = document.getElementById('scr-game');
-            const rect = gameScreen.getBoundingClientRect();
-            const scaleX = rect.width > 0 ? gameScreen.offsetWidth / rect.width : 1;
-            const scaleY = rect.height > 0 ? gameScreen.offsetHeight / rect.height : 1;
-            let mx = (e.clientX - rect.left) * scaleX;
-            let my = (e.clientY - rect.top) * scaleY;
-            let dx = mx - ox; let dy = my - oy; let dist = Math.sqrt(dx*dx + dy*dy);
-            if(dist > 250) { mx = ox + (dx/dist)*250; my = oy + (dy/dist)*250; } 
-            anchor.style.left = (mx - anchor.offsetWidth/2) + 'px'; anchor.style.top = (my - anchor.offsetHeight/2) + 'px';
-            drawPath(mx, my); updateRubberBands();
-        });
-        
-        window.addEventListener('mouseup', () => {
-            if(!isAiming) return;
-            const ax = anchor.offsetLeft + anchor.offsetWidth/2;
-            const ay = anchor.offsetTop + anchor.offsetHeight/2;
-            const vx = (ox - ax) * 0.18;
-            const vy = (oy - ay) * 0.18;
-            isAiming = false;
+            return true;
+        }
+
+        function moveAim(clientX, clientY) {
+            const input = aimInput;
+            if (!isAiming || !input) return;
+            if (!isTesting || isQuestionOpen || isEnding || !aimGame.classList.contains('active')) {cancelAim();return;}
+            const p = aimPoint(clientX, clientY);
+            if (!p) {cancelAim();return;}
+            if (!input.moved && Math.hypot(clientX-input.startX,clientY-input.startY)<=input.threshold) return;
+            input.moved = true;
+            let mx=p.x+input.offsetX, my=p.y+input.offsetY;
+            const dx=mx-ox, dy=my-oy, dist=Math.hypot(dx,dy);
+            if(dist>250){mx=ox+dx/dist*250;my=oy+dy/dist*250;}
+            anchor.style.left=(mx-anchor.offsetWidth/2)+'px';
+            anchor.style.top=(my-anchor.offsetHeight/2)+'px';
+            drawPath(mx,my); updateRubberBands();
+        }
+
+        function finishAim(clientX, clientY) {
+            if (!isAiming || !aimInput) return;
+            moveAim(clientX,clientY);
+            if (!isAiming || !aimInput) return;
+            const moved=aimInput.moved;
+            const ax=anchor.offsetLeft+anchor.offsetWidth/2, ay=anchor.offsetTop+anchor.offsetHeight/2;
+            const vx=(ox-ax)*0.18, vy=(oy-ay)*0.18;
+            clearAimInput();
             svg.querySelectorAll('.trajectory-dot').forEach(d=>d.remove());
             restoreSlingToRest();
-            if(isTesting && !isQuestionOpen && !isEnding && (Math.abs(vx)>1 || Math.abs(vy)>1)) {
-                playSynth('fly');
-                fire(ox, oy, vx, vy);
+            if(moved && isTesting && !isQuestionOpen && !isEnding && (Math.abs(vx)>1 || Math.abs(vy)>1)) {
+                playSynth('fly'); fire(ox,oy,vx,vy);
             }
+        }
+
+        if ('PointerEvent' in window) {
+            anchor.addEventListener('pointerdown', e => {
+                if(e.isPrimary===false || e.button!==0) return;
+                if(!beginAim(e.clientX,e.clientY,'pointer',e.pointerId,e.pointerType!=='mouse')) return;
+                e.preventDefault(); e.stopPropagation();
+                try{anchor.setPointerCapture(e.pointerId);}catch(_){}
+            },{passive:false});
+            window.addEventListener('pointermove', e => {
+                if(aimInput?.kind!=='pointer'||aimInput.id!==e.pointerId) return;
+                if(e.cancelable)e.preventDefault(); moveAim(e.clientX,e.clientY);
+            },{passive:false});
+            window.addEventListener('pointerup', e => {
+                if(aimInput?.kind!=='pointer'||aimInput.id!==e.pointerId) return;
+                if(e.cancelable)e.preventDefault(); finishAim(e.clientX,e.clientY);
+            },{passive:false});
+            window.addEventListener('pointercancel', e => {
+                if(aimInput?.kind==='pointer'&&aimInput.id===e.pointerId) cancelAim();
+            });
+            anchor.addEventListener('lostpointercapture', e => {
+                if(aimInput?.kind==='pointer'&&aimInput.id===e.pointerId) cancelAim();
+            });
+        } else {
+            // Fallback for older touch browsers without Pointer Events.
+            anchor.addEventListener('touchstart', e => {
+                if(e.touches.length!==1)return;
+                const t=e.changedTouches[0];
+                if(t&&beginAim(t.clientX,t.clientY,'touch',t.identifier,true)) {
+                    e.preventDefault();e.stopPropagation();
+                }
+            },{passive:false});
+            const changedAimTouch=e=>Array.from(e.changedTouches).find(t=>aimInput?.kind==='touch'&&t.identifier===aimInput.id);
+            window.addEventListener('touchmove',e=>{const t=changedAimTouch(e);if(t){if(e.cancelable)e.preventDefault();moveAim(t.clientX,t.clientY);}}, {passive:false});
+            window.addEventListener('touchend',e=>{const t=changedAimTouch(e);if(t){if(e.cancelable)e.preventDefault();finishAim(t.clientX,t.clientY);}}, {passive:false});
+            window.addEventListener('touchcancel',e=>{if(changedAimTouch(e))cancelAim();});
+            anchor.addEventListener('mousedown',e=>{if(e.button===0&&beginAim(e.clientX,e.clientY,'mouse',0,false)){e.preventDefault();e.stopPropagation();}});
+            window.addEventListener('mousemove',e=>{if(aimInput?.kind==='mouse')moveAim(e.clientX,e.clientY);});
+            window.addEventListener('mouseup',e=>{if(aimInput?.kind==='mouse')finishAim(e.clientX,e.clientY);});
+        }
+        // Do not fire on a browser cancellation, focus loss or device rotation.
+        window.addEventListener('blur',cancelAim);
+        window.addEventListener('mouseleave',()=>{
+            if(aimInput?.kind==='mouse')cancelAim();
+            else if(aimInput?.kind==='pointer'&&!anchor.hasPointerCapture?.(aimInput.id))cancelAim();
         });
-        
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAim();});
+        window.addEventListener('resize',()=>{cancelAim();requestAnimationFrame(updateSlingTouchTarget);},{passive:true});
+        window.addEventListener('orientationchange',()=>{cancelAim();setTimeout(updateSlingTouchTarget,150);},{passive:true});
+        anchor.addEventListener('contextmenu',e=>{if(isTesting)e.preventDefault();});
+
         function drawPath(mx, my) {
             svg.querySelectorAll('.trajectory-dot').forEach(d=>d.remove());
             let vx = (ox - mx) * 0.18; let vy = (oy - my) * 0.18; let tx = ox; let ty = oy;
@@ -4040,6 +4139,7 @@
             setTestButtonState(true);
             switchScreen('scr-game');
 
+            updateSlingTouchTarget();
             // После показа игрового поля фиксируем актуальную точку покоя резинки.
             requestAnimationFrame(() => {
                 captureSlingRestPosition();
